@@ -1,0 +1,16 @@
+node_modules/
+dist/
+out/
+release/
+.DS_Store
+*.log
+.env
+.reference/
+.kiln/
+
+# Internal iteration state (Deli_AutoResearch)
+state/
+# Temp capture scripts
+scripts/capture-*.mjs*
+scripts/screenshot-*.mjs
+docs/

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Kiln application icon —— 终端原生 AI agent 工作区。
+     设计目标：在小尺寸（64px dock）下也能一眼认出「>_」prompt。
+     因此放弃细碎的窗口栏/状态点（小尺寸会糊），让 prompt 成为绝对主角。
+     配色与 app UI 一致：陶土橙 #CA7C5E + 深色面板底 #282A35。 -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>Kiln — Terminal-native AI agent workspace</title>
+  <defs>
+    <clipPath id="mask">
+      <rect x="0" y="0" width="512" height="512" rx="112" ry="112" />
+    </clipPath>
+    <!-- 底板渐变：深石板蓝灰（与 app 面板同调） -->
+    <linearGradient id="bg" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0%" stop-color="#33363F" />
+      <stop offset="100%" stop-color="#1E2027" />
+    </linearGradient>
+    <!-- 陶土橙渐变：让 prompt 有微光泽 -->
+    <linearGradient id="accent" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#D88E6E" />
+      <stop offset="100%" stop-color="#CA7C5E" />
+    </linearGradient>
+  </defs>
+
+  <g clip-path="url(#mask)">
+    <!-- 底板 -->
+    <rect x="0" y="0" width="512" height="512" fill="url(#bg)" />
+    <!-- 顶部陶土橙微光晕染（增强质感，呼应 app 强调色） -->
+    <rect x="0" y="0" width="512" height="260" fill="#CA7C5E" opacity="0.06" />
+
+    <!-- 巨型像素 prompt「>」：占图标主体，64px 也能看清。
+         用粗「V」形三段构成开口朝左、尖朝右的 >。
+         坐标：外接框 x[120,340] y[150,362]，每段约 48px 宽，足够粗。 -->
+    <g fill="url(#accent)">
+      <!-- 上斜边（左上 → 右中）：横向两段，逐行内收形成斜线 -->
+      <rect x="128" y="160" width="64" height="48" />
+      <rect x="192" y="208" width="64" height="48" />
+      <!-- 右尖（中点）：单独一段加粗 -->
+      <rect x="256" y="256" width="64" height="48" />
+      <!-- 下斜边（右中 → 左下）：横向两段，逐行外扩形成斜线 -->
+      <rect x="192" y="304" width="64" height="48" />
+      <rect x="128" y="352" width="64" height="48" />
+    </g>
+
+    <!-- 光标块「_」：紧跟 > 右侧，与 > 中线对齐，强调「待输入/就绪」。
+         宽 80px、高 48px，放低到 prompt 下沿（模拟光标位置）。 -->
+    <rect x="360" y="352" width="80" height="48" fill="url(#accent)" />
+  </g>
+
+  <!-- 外圈微高光边 -->
+  <rect x="1" y="1" width="510" height="510" rx="111" ry="111"
+        fill="none" stroke="#5A5D63" stroke-width="1.5" opacity="0.5" />
+</svg>

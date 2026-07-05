@@ -1,0 +1,236 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  /* 透明：让 window vibrancy(mac)/mica(win) 透出桌面壁纸。无原生材质时降级为黑（body 仍可见）。 */
+  background: transparent;
+  color: #ebebeb;
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  user-select: none;
+  overflow: hidden;
+}
+
+/* macOS 拖拽区（自定义标题栏） */
+.drag-region {
+  -webkit-app-region: drag;
+}
+.no-drag {
+  -webkit-app-region: no-drag;
+}
+
+/* 允许在输入框/终端内选择文本 */
+input,
+textarea,
+.xterm {
+  user-select: text;
+}
+
+/* 精致滚动条（更细更柔，hover 显形） */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(235, 235, 235, 0.12);
+  border-radius: 8px;
+  border: 3px solid transparent;
+  background-clip: content-box;
+  transition: background-color 160ms ease;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(235, 235, 235, 0.22);
+  background-clip: content-box;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* 微动效工具类 —— 覆盖颜色/边框/不透明度/变换/阴影，全局统一时长与缓动 */
+.transition-base {
+  transition: background-color 160ms cubic-bezier(0.16, 1, 0.3, 1),
+    color 160ms cubic-bezier(0.16, 1, 0.3, 1), border-color 160ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 160ms cubic-bezier(0.16, 1, 0.3, 1), transform 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1), filter 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* 可点击元素的按下反馈（轻微回弹） + 全局焦点环 */
+button:not(:disabled),
+[role='button'] {
+  -webkit-tap-highlight-color: transparent;
+  cursor: pointer;
+}
+button:not(:disabled):active {
+  transform: scale(0.97);
+}
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(202, 124, 94, 0.45);
+  border-radius: inherit;
+}
+
+/* 玻璃面板：半透明 + 背景模糊 + 细边（用于浮层/抽屉/卡片的高质感） */
+.glass {
+  background: rgba(40, 42, 53, 0.72);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  border: 1px solid rgba(235, 235, 235, 0.08);
+}
+.glass-dark {
+  background: rgba(11, 11, 13, 0.78);
+  backdrop-filter: blur(20px) saturate(130%);
+  -webkit-backdrop-filter: blur(20px) saturate(130%);
+}
+
+/* 应用淡磨砂：盖在原生 vibrancy/mica 之上，深色半透明 + 轻量内部模糊。
+   alpha 0.82 透出一点点桌面壁纸质感（淡磨砂），又保持内容可读。
+   深石板色（比纯黑稍亮）让透出的壁纸更柔和，不破坏暗色专业调性。 */
+.glass-app {
+  background: rgba(20, 21, 27, 0.82);
+  backdrop-filter: blur(8px) saturate(130%);
+  -webkit-backdrop-filter: blur(8px) saturate(130%);
+}
+/* 更强一档：标题栏/浮层，略深略糊，层级最高、最稳。 */
+.glass-app-strong {
+  background: rgba(15, 16, 20, 0.88);
+  backdrop-filter: blur(12px) saturate(130%);
+  -webkit-backdrop-filter: blur(12px) saturate(130%);
+}
+
+/* 按钮/卡片的微妙光泽（hover 时一道斜向高光扫过） */
+.sheen {
+  position: relative;
+  overflow: hidden;
+}
+.sheen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.07) 50%, transparent 70%);
+  transform: translateX(-120%);
+  transition: transform 700ms cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+.sheen:hover::after {
+  transform: translateX(120%);
+}
+
+/* 加载态：shimmer 占位 */
+.shimmer {
+  background: linear-gradient(90deg, rgba(235, 235, 235, 0.04) 25%, rgba(235, 235, 235, 0.10) 37%, rgba(235, 235, 235, 0.04) 63%);
+  background-size: 400% 100%;
+  animation: shimmer 1.4s ease infinite;
+}
+@keyframes shimmer {
+  0% { background-position: 100% 0; }
+  100% { background-position: -100% 0; }
+}
+
+/* 内容区切换的丝滑淡入 */
+.view-enter {
+  animation: view-enter 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes view-enter {
+  0% { opacity: 0; transform: translateY(6px) scale(0.995); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* 活动 agent 的呼吸光：陶土橙光晕缓缓明灭。
+   用 box-shadow 而非 border，使无边框的 compact 终端窗格也能渲染光晕。
+   - .animate-breathe：generating/thinking 时——较明显的脉动（0.22→0.52）。
+   - .animate-breathe-soft：alive 但非生成中（idle/userInput/ready/...）——
+     更淡、更慢的「心跳」（0.10→0.22），表示「这个 agent 还活着、在等你」，
+     而不是死气沉沉的静止边框。用户要求「所有处于活动的agent都要有淡淡的呼吸光」。 */
+.animate-breathe {
+  animation: breathe 2.4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+.animate-breathe-soft {
+  animation: breathe-soft 3.6s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+@keyframes breathe {
+  0%, 100% {
+    box-shadow:
+      0 0 0 1px rgba(202, 124, 94, 0.22),
+      0 0 9px -2px rgba(202, 124, 94, 0.28);
+  }
+  50% {
+    box-shadow:
+      0 0 0 1px rgba(202, 124, 94, 0.52),
+      0 0 17px -2px rgba(202, 124, 94, 0.50);
+  }
+}
+@keyframes breathe-soft {
+  0%, 100% {
+    box-shadow: 0 0 0 1px rgba(202, 124, 94, 0.10);
+  }
+  50% {
+    box-shadow:
+      0 0 0 1px rgba(202, 124, 94, 0.22),
+      0 0 8px -3px rgba(202, 124, 94, 0.18);
+  }
+}
+
+/* 消息流时间线入场动画：消息逐条滑入（stagger）。
+   用于 OrchestrationBoard 的消息流展开时。 */
+.animate-slide-in {
+  animation: slide-in 200ms ease-out;
+}
+@keyframes slide-in {
+  from { opacity: 0; transform: translateX(-8px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+/* 尊重系统「减少动态效果」偏好 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* 高对比度模式适配（prefers-contrast: more）
+   增强边框、文字、状态色对比度，确保视觉障碍用户可辨识。
+   超越 Codex：Codex 无高对比度模式适配。 */
+@media (prefers-contrast: more) {
+  /* 增强所有边框 */
+  .border-line { border-color: #6B6E6F !important; }
+  .border-line\/50 { border-color: #5B5E5F !important; }
+  .border-line\/70 { border-color: #7B7E7F !important; }
+  .border-line\/30 { border-color: #4B4E4F !important; }
+  /* 增强文字对比度 */
+  .text-ink-faint { color: #9A9DAA !important; }
+  .text-ink-faint\/70 { color: #8A8D9A !important; }
+  .text-ink-faint\/60 { color: #7A7D8A !important; }
+  .text-ink-faint\/50 { color: #6A6D7A !important; }
+  .text-ink-dim { color: #CACEE0 !important; }
+  /* 增强状态色 */
+  .text-accent { color: #E88C6E !important; }
+  .text-ok { color: #5BE890 !important; }
+  .text-err { color: #FF7070 !important; }
+  .text-warn { color: #FFC060 !important; }
+  /* 增强选中态 */
+  .bg-accent\/10 { background-color: rgba(232, 140, 110, 0.2) !important; }
+  /* 呼吸光更强 */
+  .animate-breathe-soft {
+    animation: breathe 2s cubic-bezier(0.4, 0, 0.6, 1) infinite !important;
+  }
+}
